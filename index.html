@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ProspectZap — Painel de Prospecção</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">
+      <span class="logo-icon">⚡</span>
+      <span class="logo-text">ProspectZap</span>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item active" data-filter="todos" onclick="setFilter('todos', this)">
+        <span class="nav-icon">◈</span> Todos os Leads
+      </button>
+      <button class="nav-item" data-filter="nao_contatado" onclick="setFilter('nao_contatado', this)">
+        <span class="nav-icon nav-dot" style="background:#6b7280"></span> Não Contatado
+      </button>
+      <button class="nav-item" data-filter="enviado" onclick="setFilter('enviado', this)">
+        <span class="nav-icon nav-dot" style="background:#3b82f6"></span> Enviado
+      </button>
+      <button class="nav-item" data-filter="respondeu" onclick="setFilter('respondeu', this)">
+        <span class="nav-icon nav-dot" style="background:#a855f7"></span> Respondeu
+      </button>
+      <button class="nav-item" data-filter="quente" onclick="setFilter('quente', this)">
+        <span class="nav-icon nav-dot" style="background:#f97316"></span> Quente 🔥
+      </button>
+      <button class="nav-item" data-filter="fechado" onclick="setFilter('fechado', this)">
+        <span class="nav-icon nav-dot" style="background:#22c55e"></span> Fechado ✅
+      </button>
+    </nav>
+
+    <div class="sidebar-stats">
+      <div class="stat-item">
+        <span class="stat-label">Total</span>
+        <span class="stat-val" id="stat-total">0</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Quentes</span>
+        <span class="stat-val hot" id="stat-quentes">0</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Fechados</span>
+        <span class="stat-val closed" id="stat-fechados">0</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- HEADER -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 class="page-title" id="page-title">Todos os Leads</h1>
+        <span class="lead-count" id="lead-count">0 leads</span>
+      </div>
+      <button class="btn-add" onclick="openModal()">
+        <span>+</span> Novo Lead
+      </button>
+    </header>
+
+    <!-- TABLE -->
+    <div class="table-wrapper">
+      <table class="leads-table">
+        <thead>
+          <tr>
+            <th>Empresa</th>
+            <th>Telefone</th>
+            <th>Nicho</th>
+            <th>Status</th>
+            <th>Mensagem</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="leads-tbody">
+          <!-- Rows injected by JS -->
+        </tbody>
+      </table>
+      <div class="empty-state" id="empty-state" style="display:none">
+        <div class="empty-icon">📭</div>
+        <p>Nenhum lead encontrado.<br>Adicione seu primeiro lead!</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- MODAL: NOVO LEAD -->
+  <div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Novo Lead</h2>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label>Nome da Empresa *</label>
+          <input type="text" id="inp-empresa" placeholder="Ex: Barbearia do João" autocomplete="off"/>
+        </div>
+        <div class="field">
+          <label>Telefone (WhatsApp) *</label>
+          <input type="tel" id="inp-telefone" placeholder="(11) 99999-9999" autocomplete="off"/>
+        </div>
+        <div class="field">
+          <label>Nicho *</label>
+          <select id="inp-nicho">
+            <option value="">Selecione o nicho</option>
+            <option value="Barbearia">Barbearia</option>
+            <option value="Restaurante">Restaurante</option>
+            <option value="Clínica">Clínica / Saúde</option>
+            <option value="Academia">Academia / Fitness</option>
+            <option value="Imobiliária">Imobiliária</option>
+            <option value="E-commerce">E-commerce</option>
+            <option value="Advocacia">Advocacia</option>
+            <option value="Consultoria">Consultoria</option>
+            <option value="Estética">Estética / Beleza</option>
+            <option value="Pet Shop">Pet Shop</option>
+            <option value="Educação">Educação / Cursos</option>
+            <option value="Tecnologia">Tecnologia / SaaS</option>
+            <option value="Outro">Outro</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+        <button class="btn-save" onclick="saveLead()">Salvar Lead</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: MENSAGEM -->
+  <div class="modal-overlay" id="msg-overlay" onclick="closeMsgModal(event)">
+    <div class="modal modal-msg">
+      <div class="modal-header">
+        <h2>💬 Mensagem WhatsApp</h2>
+        <button class="modal-close" onclick="closeMsgModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="msg-meta" id="msg-meta"></div>
+        <div class="msg-bubble" id="msg-bubble">
+          <div class="typing-dots"><span></span><span></span><span></span></div>
+        </div>
+        <div class="msg-actions">
+          <button class="btn-gen" onclick="generateMessage()">🔄 Gerar outra</button>
+          <button class="btn-copy" id="btn-copy" onclick="copyMessage()">📋 Copiar</button>
+          <a class="btn-whatsapp" id="btn-whatsapp" href="#" target="_blank">📲 Abrir no WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
